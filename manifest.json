@@ -1,0 +1,68 @@
+{
+    "manifest_version": 3,
+    "name": "DOMtrack - Real-Time DOM Diff Visualizer",
+    "version": "1.0.0",
+    "description": "See Every DOM Change Like a Git Diff - Visualize DOM changes in real-time with beautiful diff interfaces",
+    "permissions": [
+        "activeTab",
+        "storage",
+        "unlimitedStorage",
+        "scripting"
+    ],
+    "host_permissions": [
+        "<all_urls>"
+    ],
+    "background": {
+        "service_worker": "background/service-worker.js"
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "<all_urls>"
+            ],
+            "js": [
+                "lib/dom-serializer.js",
+                "lib/mutation-observer-manager.js",
+                "lib/snapshot-manager.js",
+                "lib/diff-engine.js",
+                "content/dom-capture-engine.js",
+                "content/content-script.js"
+            ],
+            "run_at": "document_start",
+            "all_frames": true
+        }
+    ],
+    "devtools_page": "devtools/devtools.html",
+    "action": {
+        "default_popup": "popup/popup.html",
+        "default_title": "DOMtrack",
+        "default_icon": {
+            "16": "assets/icons/icon-16.png",
+            "32": "assets/icons/icon-32.png",
+            "48": "assets/icons/icon-48.png",
+            "128": "assets/icons/icon-128.png"
+        }
+    },
+    "icons": {
+        "16": "assets/icons/icon-16.png",
+        "32": "assets/icons/icon-32.png",
+        "48": "assets/icons/icon-48.png",
+        "128": "assets/icons/icon-128.png"
+    },
+    "web_accessible_resources": [
+        {
+            "resources": [
+                "lib/*",
+                "ui/*",
+                "devtools/*",
+                "content/*"
+            ],
+            "matches": [
+                "<all_urls>"
+            ]
+        }
+    ],
+    "content_security_policy": {
+        "extension_pages": "script-src 'self'; object-src 'self';"
+    }
+}

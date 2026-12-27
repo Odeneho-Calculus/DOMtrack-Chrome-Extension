@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOMtrack Panel</title>
+    <link rel="stylesheet" href="panel.css">
+</head>
+
+<body>
+    <div id="app" class="domtrack-app">
+        <!-- Loading State -->
+        <div id="loading" class="loading-state">
+            <div class="loading-spinner"></div>
+            <p>Initializing DOMtrack...</p>
+        </div>
+
+        <!-- Main Interface (hidden initially) -->
+        <div id="main-interface" class="main-interface" style="display: none;">
+            <!-- Top Toolbar -->
+            <header class="toolbar">
+                <div class="toolbar-section">
+                    <button id="capture-snapshot" class="btn btn-primary" title="Capture DOM Snapshot">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path
+                                d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" />
+                        </svg>
+                        Capture
+                    </button>
+
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="auto-capture">
+                        <span class="toggle-slider"></span>
+                        Auto-capture
+                    </label>
+
+                    <button id="clear-history" class="btn btn-secondary" title="Clear Snapshot History">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path
+                                d="M19 7v10.5c0 .8-.7 1.5-1.5 1.5h-11c-.8 0-1.5-.7-1.5-1.5V7H19m-2.5-3h-9l-1 1H3v2h18V5h-3.5l-1-1z" />
+                        </svg>
+                        Clear
+                    </button>
+                </div>
+
+                <div class="toolbar-section">
+                    <select id="snapshot-before" class="snapshot-selector">
+                        <option value="">Select before snapshot</option>
+                    </select>
+
+                    <span class="vs-indicator">vs</span>
+
+                    <select id="snapshot-after" class="snapshot-selector">
+                        <option value="">Select after snapshot</option>
+                    </select>
+                </div>
+
+                <div class="toolbar-section">
+                    <input type="text" id="search-filter" class="search-input" placeholder="Search elements...">
+
+                    <button id="export-diff" class="btn btn-secondary" title="Export Diff">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6z" />
+                        </svg>
+                        Export
+                    </button>
+                </div>
+            </header>
+
+            <!-- Status Bar -->
+            <div class="status-bar">
+                <div id="connection-status" class="status-item">
+                    <span class="status-indicator status-disconnected"></span>
+                    <span id="status-text">Connecting...</span>
+                </div>
+
+                <div id="page-info" class="status-item">
+                    <span id="page-url">No page loaded</span>
+                </div>
+
+                <div id="snapshot-info" class="status-item">
+                    <span id="snapshot-count">0 snapshots</span>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+                <!-- Welcome Screen -->
+                <div id="welcome-screen" class="welcome-screen">
+                    <div class="welcome-content">
+                        <h2>Welcome to DOMtrack</h2>
+                        <p>Start by capturing a DOM snapshot to see changes over time.</p>
+
+                        <div class="quick-actions">
+                            <button id="welcome-capture" class="btn btn-large btn-primary">
+                                <svg class="icon" viewBox="0 0 24 24">
+                                    <path
+                                        d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" />
+                                </svg>
+                                Capture First Snapshot
+                            </button>
+                        </div>
+
+                        <div class="feature-highlights">
+                            <div class="feature">
+                                <h3>Real-time Tracking</h3>
+                                <p>Monitor DOM changes as they happen</p>
+                            </div>
+                            <div class="feature">
+                                <h3>Visual Diff</h3>
+                                <p>See changes highlighted like Git diffs</p>
+                            </div>
+                            <div class="feature">
+                                <h3>Timeline History</h3>
+                                <p>Compare any two snapshots over time</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content when snapshots exist -->
+                <div id="content-area" class="content-area" style="display: none;">
+                    <!-- Sidebar Timeline -->
+                    <aside class="sidebar">
+                        <div class="sidebar-header">
+                            <h3>Timeline</h3>
+                            <button id="collapse-sidebar" class="btn btn-icon" title="Collapse Timeline">
+                                <svg class="icon" viewBox="0 0 24 24">
+                                    <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div id="timeline" class="timeline">
+                            <!-- Timeline items will be populated by JavaScript -->
+                        </div>
+                    </aside>
+
+                    <!-- Main Diff View -->
+                    <section class="diff-container">
+                        <!-- Diff Header -->
+                        <div class="diff-header">
+                            <div class="diff-info">
+                                <h3 id="diff-title">No diff selected</h3>
+                                <div id="diff-summary" class="diff-summary">
+                                    Select two snapshots to see changes
+                                </div>
+                            </div>
+
+                            <div class="diff-controls">
+                                <div class="view-mode-selector">
+                                    <input type="radio" id="view-side" name="view-mode" value="side-by-side" checked>
+                                    <label for="view-side">Side-by-side</label>
+
+                                    <input type="radio" id="view-unified" name="view-mode" value="unified">
+                                    <label for="view-unified">Unified</label>
+                                </div>
+
+                                <div class="diff-options">
+                                    <button id="expand-all" class="btn btn-sm">Expand All</button>
+                                    <button id="collapse-all" class="btn btn-sm">Collapse All</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Diff Content -->
+                        <div id="diff-viewer" class="diff-viewer">
+                            <div class="diff-placeholder">
+                                <svg class="icon icon-large" viewBox="0 0 24 24">
+                                    <path
+                                        d="M13 9h5.5L13 3.5V9M6 2h8l6 6v12c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2zm9 16v-2h-2v2h2zm-2-3h2c0-.8-.3-1.5-.9-2.1L15 12h-2v1zm0-2.5h2L13 10v2.5z" />
+                                </svg>
+                                <p>Select two snapshots to view differences</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+
+            <!-- Bottom Info Panel -->
+            <footer class="info-panel">
+                <div class="info-section">
+                    <div id="change-summary" class="change-summary">
+                        <span class="summary-item">
+                            <span class="change-count added" id="added-count">0</span> added
+                        </span>
+                        <span class="summary-item">
+                            <span class="change-count removed" id="removed-count">0</span> removed
+                        </span>
+                        <span class="summary-item">
+                            <span class="change-count modified" id="modified-count">0</span> modified
+                        </span>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <div class="legend">
+                        <span class="legend-item">
+                            <span class="color-box added"></span> Added
+                        </span>
+                        <span class="legend-item">
+                            <span class="color-box removed"></span> Removed
+                        </span>
+                        <span class="legend-item">
+                            <span class="color-box modified"></span> Modified
+                        </span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+
+        <!-- Error State -->
+        <div id="error-state" class="error-state" style="display: none;">
+            <div class="error-content">
+                <svg class="icon icon-large error-icon" viewBox="0 0 24 24">
+                    <path
+                        d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z" />
+                </svg>
+                <h3>Connection Error</h3>
+                <p id="error-message">Unable to connect to the content script.</p>
+                <button id="retry-connection" class="btn btn-primary">Retry Connection</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load Scripts -->
+    <script src="../lib/message-bridge.js"></script>
+
+    <!-- UI Components -->
+    <script src="components/diff-viewer.js"></script>
+    <script src="components/timeline-manager.js"></script>
+    <script src="components/filter-panel.js"></script>
+
+    <!-- Advanced Features -->
+    <script src="../lib/performance-monitor.js"></script>
+    <script src="../lib/virtual-scroll-manager.js"></script>
+    <script src="../lib/export-manager.js"></script>
+    <script src="../lib/advanced-filter-engine.js"></script>
+    <script src="advanced-features-integration.js"></script>
+
+    <!-- Main Panel Script (Full Integration) -->
+    <script src="panel.js"></script>
+</body>
+
+</html>

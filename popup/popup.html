@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOMtrack</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+    <div class="popup-container">
+        <!-- Header -->
+        <header class="popup-header">
+            <div class="header-content">
+                <svg class="logo-icon" viewBox="0 0 24 24">
+                    <path
+                        d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" />
+                </svg>
+                <h1>DOMtrack</h1>
+            </div>
+            <div class="version">v1.0.0</div>
+        </header>
+
+        <!-- Connection Status -->
+        <div id="status-section" class="status-section">
+            <div class="status-item">
+                <div class="status-indicator" id="connection-indicator"></div>
+                <span id="connection-text">Checking connection...</span>
+            </div>
+            <div class="page-info">
+                <span id="page-title">Loading...</span>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="actions-section">
+            <button id="capture-snapshot" class="action-btn primary" disabled>
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path
+                        d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" />
+                </svg>
+                <span>Capture Snapshot</span>
+            </button>
+
+            <div class="toggle-row">
+                <label class="toggle-label">
+                    <input type="checkbox" id="auto-capture-toggle">
+                    <span class="toggle-switch">
+                        <span class="toggle-slider"></span>
+                    </span>
+                    <span class="toggle-text">Auto-capture on interactions</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div id="stats-section" class="stats-section">
+            <div class="stat-item">
+                <div class="stat-value" id="snapshot-count">0</div>
+                <div class="stat-label">Snapshots</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="last-capture">Never</div>
+                <div class="stat-label">Last Capture</div>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="links-section">
+            <button id="open-devtools" class="link-btn">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path
+                        d="M20 8h-2.81c-.45-.78-1.07-1.45-1.82-1.96L17 4.41 15.59 3l-2.17 2.17C12.96 5.06 12.49 5 12 5s-.96.06-1.42.17L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8z" />
+                </svg>
+                <span>Open DevTools Panel</span>
+                <svg class="icon arrow" viewBox="0 0 24 24">
+                    <path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12l-4.58 4.59z" />
+                </svg>
+            </button>
+
+            <button id="clear-history" class="link-btn">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path
+                        d="M19 7v10.5c0 .8-.7 1.5-1.5 1.5h-11c-.8 0-1.5-.7-1.5-1.5V7H19m-2.5-3h-9l-1 1H3v2h18V5h-3.5l-1-1z" />
+                </svg>
+                <span>Clear History</span>
+            </button>
+        </div>
+
+        <!-- Error State -->
+        <div id="error-section" class="error-section" style="display: none;">
+            <div class="error-icon">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path
+                        d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z" />
+                </svg>
+            </div>
+            <div class="error-message" id="error-message">
+                Unable to connect to the current page.
+            </div>
+            <button id="retry-connection" class="action-btn secondary">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path
+                        d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" />
+                </svg>
+                <span>Retry</span>
+            </button>
+        </div>
+
+        <!-- Footer -->
+        <footer class="popup-footer">
+            <div class="footer-links">
+                <a href="#" id="help-link">Help</a>
+                <a href="#" id="feedback-link">Feedback</a>
+            </div>
+        </footer>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+
+</html>

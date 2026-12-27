@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOMtrack Test - Simple Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .dynamic-content {
+            background-color: #f0f0f0;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        .added-element {
+            background-color: #e8f5e8;
+            border: 2px solid #4caf50;
+            padding: 5px;
+            margin: 5px 0;
+        }
+
+        .modified-element {
+            background-color: #fff3e0;
+            border: 2px solid #ff9800;
+            padding: 5px;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>DOMtrack Test Page</h1>
+        <p>This is a simple test page for DOMtrack extension testing.</p>
+    </header>
+
+    <main>
+        <section class="test-section" id="static-content">
+            <h2>Static Content</h2>
+            <p>This content doesn't change.</p>
+            <ul>
+                <li>Item 1</li>
+                <li>Item 2</li>
+                <li>Item 3</li>
+            </ul>
+        </section>
+
+        <section class="test-section" id="dynamic-content">
+            <h2>Dynamic Content</h2>
+            <div class="dynamic-content" id="dynamic-container">
+                <p>Click buttons below to test DOM changes:</p>
+            </div>
+
+            <div class="controls">
+                <button id="add-element-btn">Add Element</button>
+                <button id="modify-element-btn">Modify Element</button>
+                <button id="remove-element-btn">Remove Element</button>
+                <button id="add-multiple-btn">Add Multiple</button>
+                <button id="modify-style-btn">Modify Styles</button>
+            </div>
+        </section>
+
+        <section class="test-section" id="form-section">
+            <h2>Form Elements</h2>
+            <form id="test-form">
+                <input type="text" id="text-input" placeholder="Text input">
+                <textarea id="textarea" placeholder="Textarea"></textarea>
+                <select id="select">
+                    <option value="1">Option 1</option>
+                    <option value="2">Option 2</option>
+                    <option value="3">Option 3</option>
+                </select>
+                <label>
+                    <input type="checkbox" id="checkbox"> Checkbox
+                </label>
+                <button type="button" id="form-submit">Submit</button>
+            </form>
+        </section>
+
+        <section class="test-section" id="nested-content">
+            <h2>Nested Structure</h2>
+            <div class="level-1">
+                <div class="level-2">
+                    <div class="level-3">
+                        <p>Deeply nested content</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Footer content</p>
+    </footer>
+
+    <script>
+        let elementCounter = 0;
+        let modifyCounter = 0;
+
+        // Add element functionality
+        document.getElementById('add-element-btn').addEventListener('click', function () {
+            elementCounter++;
+            const newElement = document.createElement('div');
+            newElement.className = 'added-element';
+            newElement.id = `added-element-${elementCounter}`;
+            newElement.textContent = `New element ${elementCounter} - ${new Date().toLocaleTimeString()}`;
+
+            document.getElementById('dynamic-container').appendChild(newElement);
+        });
+
+        // Modify element functionality
+        document.getElementById('modify-element-btn').addEventListener('click', function () {
+            modifyCounter++;
+            const container = document.getElementById('dynamic-container');
+            const existingElements = container.querySelectorAll('.added-element, .modified-element');
+
+            if (existingElements.length > 0) {
+                const elementToModify = existingElements[Math.floor(Math.random() * existingElements.length)];
+                elementToModify.className = 'modified-element';
+                elementToModify.textContent = `Modified element ${modifyCounter} - ${new Date().toLocaleTimeString()}`;
+                elementToModify.setAttribute('data-modified', modifyCounter);
+            } else {
+                const newElement = document.createElement('div');
+                newElement.className = 'modified-element';
+                newElement.textContent = `Modified element ${modifyCounter} - ${new Date().toLocaleTimeString()}`;
+                container.appendChild(newElement);
+            }
+        });
+
+        // Remove element functionality
+        document.getElementById('remove-element-btn').addEventListener('click', function () {
+            const container = document.getElementById('dynamic-container');
+            const elements = container.querySelectorAll('.added-element, .modified-element');
+
+            if (elements.length > 0) {
+                const elementToRemove = elements[elements.length - 1];
+                elementToRemove.remove();
+            }
+        });
+
+        // Add multiple elements
+        document.getElementById('add-multiple-btn').addEventListener('click', function () {
+            const container = document.getElementById('dynamic-container');
+            const fragment = document.createDocumentFragment();
+
+            for (let i = 0; i < 5; i++) {
+                elementCounter++;
+                const element = document.createElement('div');
+                element.className = 'added-element';
+                element.id = `batch-element-${elementCounter}`;
+                element.textContent = `Batch element ${elementCounter}`;
+                fragment.appendChild(element);
+            }
+
+            container.appendChild(fragment);
+        });
+
+        // Modify styles
+        document.getElementById('modify-style-btn').addEventListener('click', function () {
+            const container = document.getElementById('dynamic-container');
+            const randomColor = `hsl(${Math.floor(Math.random() * 360)}, 70%, 80%)`;
+            const randomPadding = `${Math.floor(Math.random() * 20) + 10}px`;
+
+            container.style.backgroundColor = randomColor;
+            container.style.padding = randomPadding;
+            container.style.borderRadius = `${Math.floor(Math.random() * 15)}px`;
+        });
+
+        // Form interactions
+        document.getElementById('form-submit').addEventListener('click', function () {
+            const formData = {
+                text: document.getElementById('text-input').value,
+                textarea: document.getElementById('textarea').value,
+                select: document.getElementById('select').value,
+                checkbox: document.getElementById('checkbox').checked
+            };
+
+            console.log('Form data:', formData);
+
+            // Update display
+            const resultDiv = document.createElement('div');
+            resultDiv.className = 'form-result';
+            resultDiv.innerHTML = `
+                <h3>Form Submission Result</h3>
+                <pre>${JSON.stringify(formData, null, 2)}</pre>
+            `;
+
+            const existingResult = document.querySelector('.form-result');
+            if (existingResult) {
+                existingResult.remove();
+            }
+
+            document.getElementById('form-section').appendChild(resultDiv);
+        });
+
+        // Auto-generate some initial activity
+        setTimeout(() => {
+            document.getElementById('add-element-btn').click();
+        }, 1000);
+
+        setTimeout(() => {
+            document.getElementById('modify-style-btn').click();
+        }, 2000);
+    </script>
+</body>
+
+</html>
