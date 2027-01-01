@@ -34,8 +34,8 @@
         "jsdom": "^22.1.0",
         "lighthouse-ci": "^1.13.0",
         "prettier": "^3.1.0",
-        "puppeteer": "^21.5.2",
-        "web-ext": "^7.8.0"
+        "puppeteer": "^26.3.0",
+        "web-ext": "^10.10.0"
     },
     "babel": {
         "presets": [
